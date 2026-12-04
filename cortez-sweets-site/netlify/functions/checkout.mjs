@@ -12,11 +12,11 @@ const MENU = {
   'cl-wh': { name: 'Cocoa bomb – Classic mix, white chocolate shell', cents: 500, bomb: true },
   'ab-ch': { name: 'Cocoa bomb – Abuelita mix, chocolate shell', cents: 500, bomb: true },
   'ab-wh': { name: 'Cocoa bomb – Abuelita mix, white chocolate shell', cents: 500, bomb: true },
-  'b6': { name: 'Churro cheesecake bites – box of 6', cents: 1200 },
-  'b12': { name: 'Churro cheesecake bites – box of 12', cents: 2200 },
+  'tray': { name: 'Churro cheesecake bites – small tray (20)', cents: 1800 },
+  'pan': { name: 'Churro cheesecake – big 13x9 pan', cents: 4500 },
 };
-// "Any 6 cocoa bombs for $26": each set of 6 saves this much.
-const SIX_PACK_SAVINGS_CENTS = 6 * 500 - 2600;
+// Cocoa bomb packs (mix & match): single $5, 3-pack $14, 6-pack $26.
+const BOMB_CENTS = 500, THREE_PACK_CENTS = 1400, SIX_PACK_CENTS = 2600;
 
 const json = (status, body) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -56,7 +56,8 @@ export default async (req) => {
   }
   if (!lineItems.length) return json(400, { error: 'Add at least one treat first.' });
 
-  const discountCents = Math.floor(bombs / 6) * SIX_PACK_SAVINGS_CENTS;
+  const six = Math.floor(bombs / 6), three = Math.floor((bombs % 6) / 3);
+  const discountCents = six * (6 * BOMB_CENTS - SIX_PACK_CENTS) + three * (3 * BOMB_CENTS - THREE_PACK_CENTS);
   const total = subtotal - discountCents;
   if (Number(body.expectedCents) !== total) {
     return json(409, { error: 'Prices were just updated. Refresh the page and try again.' });
@@ -77,7 +78,7 @@ export default async (req) => {
   const order = { location_id: locationId, line_items: lineItems };
   if (discountCents > 0) {
     order.discounts = [{
-      name: `Gift box deal (${Math.floor(bombs / 6)} × 6 cocoa bombs)`,
+      name: 'Cocoa bomb pack savings' + (six ? ` (${six} × 6-pack)` : '') + (three ? ` (${three} × 3-pack)` : ''),
       amount_money: { amount: discountCents, currency: 'USD' },
       scope: 'ORDER',
     }];
