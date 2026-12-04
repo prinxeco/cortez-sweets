@@ -197,14 +197,14 @@ textarea{min-height:64px;resize:vertical}
 {
 const SHOP={name:'Cortez Sweets',phone:'5595562440',phoneTxt:'(559) 556-2440',ig:'@cortez_sweets'};
 const MENU=[
-  {id:'bombs',title:'Hot cocoa bombs',blurb:'Pick your mix and your shell. Drop one in hot milk and watch it open.',deal:'Any 6 for $26 gift box',items:[
+  {id:'bombs',title:'Hot cocoa bombs',blurb:'Pick your mix and your shell. Drop one in hot milk and watch it open.',deal:'Mix & match: 3 for $14 · 6 for $26',items:[
     {id:'cl-ch',nm:'Classic mix, chocolate shell',ds:'Classic chocolate milk mix',p:5},
     {id:'cl-wh',nm:'Classic mix, white chocolate shell',ds:'Classic chocolate milk mix',p:5},
     {id:'ab-ch',nm:'Abuelita mix, chocolate shell',ds:'Abuelita chocolate mix',p:5},
     {id:'ab-wh',nm:'Abuelita mix, white chocolate shell',ds:'Abuelita chocolate mix',p:5}]},
-  {id:'bites',title:'Churro cheesecake bites',blurb:'Creamy cheesecake on a cinnamon crust, rolled in churro sugar. Kept cold until pickup.',items:[
-    {id:'b6',nm:'Box of 6',ds:'Good for sharing (or not)',p:12},
-    {id:'b12',nm:'Box of 12',ds:'Best for parties',p:22}]}
+  {id:'bites',title:'Churro cheesecake',blurb:'Creamy cheesecake between layers of cinnamon-sugar churro crust. Kept cold until pickup.',items:[
+    {id:'tray',nm:'Small tray of bites',ds:'20 bites (5 × 4)',p:18},
+    {id:'pan',nm:'Big 13×9 churro cheesecake',ds:'Full pan, cuts into about 24 squares',p:45}]}
 ];
 const q={};
 const $=s=>document.getElementById(s);
@@ -217,9 +217,10 @@ function calc(){
   const lines=[];let total=0;
   const bombs=MENU[0].items,bombCount=bombs.reduce((a,i)=>a+(q[i.id]||0),0);
   bombs.forEach(i=>{if(q[i.id])lines.push({t:`${q[i.id]} × ${i.nm} cocoa bomb`,v:q[i.id]*i.p})});
-  const packs=Math.floor(bombCount/6);
-  if(packs){const save=packs*(6*5-26);lines.push({t:`Gift box deal (${packs} × 6)`,v:-save,m:1})}
-  MENU[1].items.forEach(i=>{if(q[i.id])lines.push({t:`${q[i.id]} × Churro cheesecake bites, ${i.nm.toLowerCase()}`,v:q[i.id]*i.p})});
+  const six=Math.floor(bombCount/6),three=Math.floor(bombCount%6/3);
+  const save=six*(6*5-26)+three*(3*5-14);
+  if(save){const parts=[six&&`${six} × 6-pack`,three&&`${three} × 3-pack`].filter(Boolean).join(' + ');lines.push({t:`Pack savings (${parts})`,v:-save,m:1})}
+  MENU[1].items.forEach(i=>{if(q[i.id])lines.push({t:`${q[i.id]} × ${i.nm}`,v:q[i.id]*i.p})});
   total=lines.reduce((a,l)=>a+l.v,0);
   return{lines,total};
 }
