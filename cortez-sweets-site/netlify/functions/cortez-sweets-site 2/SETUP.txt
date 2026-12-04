@@ -1,0 +1,75 @@
+CORTEZ SWEETS PRE-ORDER SITE: SETUP
+=====================================
+
+WHAT'S IN HERE
+- index.html ............ the order page (pink design)
+- thanks.html ........... page customers see after paying by card
+- logo.png .............. your logo
+- netlify/functions/checkout.mjs ... connects card orders to Square
+- netlify.toml .......... tells Netlify where things are
+
+HOW IT WORKS
+- "Pay with card": the customer goes to Square's secure checkout, pays,
+  and lands on the thank-you page. The order shows up in your Square app
+  with "NEEDED BY <date> | name | phone | notes" on it.
+- "Pay cash at pickup": the customer texts you their order like before.
+
+-------------------------------------------------------------
+STEP 1: GET YOUR SQUARE CODES (do this on a computer)
+-------------------------------------------------------------
+1. Go to developer.squareup.com and sign in with your Square account.
+2. Create an application (name it "Cortez Sweets Website").
+3. Copy these:
+   - Sandbox Access Token + Sandbox Location ID   (for testing)
+   - Production Access Token + Production Location ID (for real money)
+   Location IDs are under "Locations" in the app's menu.
+   NEVER put these codes in index.html or share them.
+
+-------------------------------------------------------------
+STEP 2: PUT THE SITE ON NETLIFY
+-------------------------------------------------------------
+The payment code only runs when Netlify "builds" the site.
+Easiest reliable way: GitHub.
+1. Create a free GitHub account and a new repository (e.g. cortez-sweets).
+2. Upload everything in this folder to it (Add file > Upload files).
+   Keep the netlify/functions folder structure exactly as it is.
+3. In Netlify: Add new project > Import an existing project > GitHub >
+   pick the repository > Deploy.
+
+(Dragging the folder onto Netlify Drop may put the page online without
+the payment code. If "Pay with card" says it isn't working and the
+Functions tab in Netlify is empty, use the GitHub way above.)
+
+-------------------------------------------------------------
+STEP 3: ADD YOUR SQUARE CODES TO NETLIFY
+-------------------------------------------------------------
+Netlify > your project > Project configuration > Environment variables
+> Add a variable. Add these three:
+   SQUARE_ACCESS_TOKEN = (your Sandbox access token)
+   SQUARE_LOCATION_ID  = (your Sandbox location ID)
+   SQUARE_ENV          = sandbox
+Then go to Deploys > Trigger deploy > Deploy project.
+
+-------------------------------------------------------------
+STEP 4: TEST, THEN GO LIVE
+-------------------------------------------------------------
+1. On your site, place an order and tap "Pay with card".
+   In sandbox mode, use Square's test card 4111 1111 1111 1111,
+   any future date, any CVV, any ZIP. No real money moves.
+2. Check that you land on the thank-you page.
+3. When it works, change the three variables to your PRODUCTION
+   token and location ID, and SQUARE_ENV = production. Redeploy.
+4. Place one small real order yourself to be sure, then refund it
+   in the Square app.
+
+-------------------------------------------------------------
+CHANGING PRICES
+-------------------------------------------------------------
+Prices live in TWO places and must match:
+- netlify/functions/checkout.mjs (the MENU at the top, in cents: 500 = $5)
+- index.html (the MENU list near the bottom, in dollars)
+If they don't match, the site tells customers to refresh instead of
+charging the wrong amount.
+
+Cocoa bombs: $5 each, any 3 for $14, any 6 for $26 (mix & match).
+Churro cheesecake: small tray of 20 bites $18, big 13x9 pan $45.
